@@ -191,11 +191,10 @@ async function init(){
 async function loadData(force){
   document.getElementById('status-bar').textContent='Henter data fra GitHub…';
   try{
-    const url=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
-    const r=await fetch(url+(force?'?t='+Date.now():''),{headers:{Authorization:`Bearer ${TOKEN}`,Accept:'application/vnd.github+json'}});
+    const rawUrl=`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${PATH}`;
+    const r=await fetch(rawUrl+(force?'?t='+Date.now():''));
     if(!r.ok) throw new Error('HTTP '+r.status);
-    const f=await r.json();
-    allData=JSON.parse(atob(f.content.replace(/\n/g,'')));
+    allData=await r.json();
     document.getElementById('status-bar').textContent=`${allData.length} rader lastet – ${new Date().toLocaleTimeString('no-NO')}`;
     buildPeriodSelector();
     render();
