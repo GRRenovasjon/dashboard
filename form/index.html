@@ -189,11 +189,11 @@ async function fetchExistingData(){
   hideMessages();
 
   try{
-    const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?t=${Date.now()}`,
-      {headers:{Authorization:`Bearer ${TOKEN}`,Accept:'application/vnd.github+json'}});
-    const f=await r.json();
-    currentFileSha=f.sha;
-    const all=JSON.parse(atob(f.content.replace(/\n/g,'')));
+    const rMeta=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?t=${Date.now()}`,{headers:{Authorization:`Bearer ${TOKEN}`,Accept:'application/vnd.github+json'}});
+    const fMeta=await rMeta.json();
+    currentFileSha=fMeta.sha;
+    const rRaw=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${PATH}?t=${Date.now()}`);
+    const all=await rRaw.json();
     const existing=all.filter(x=>x.Avdeling===avd&&x.Uke===uke&&x.Dag===dag);
 
     if(existing.length>0){
@@ -249,11 +249,10 @@ async function saveData(){
 
   try{
     // Always fetch fresh to get latest SHA and data
-    const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?t=${Date.now()}`,
-      {headers:{Authorization:`Bearer ${TOKEN}`,Accept:'application/vnd.github+json'}});
-    const f=await r.json();
+    const rMeta=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?t=${Date.now()}`,{headers:{Authorization:`Bearer ${TOKEN}`,Accept:'application/vnd.github+json'}});
+    const f=await rMeta.json();
     let all=[];
-    try{all=JSON.parse(atob(f.content.replace(/\n/g,'')));}catch(e){}
+    try{const rRaw=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${PATH}?t=${Date.now()}`);all=await rRaw.json();}catch(e){}
 
     // Remove existing rows for this avd+uke+dag, then add new ones
     const filtered=all.filter(x=>!(x.Avdeling===avd&&x.Uke===uke&&x.Dag===dag));
@@ -296,3 +295,4 @@ if(sessionStorage.getItem('grr-form')===PASS)showApp();
 </script>
 </body>
 </html>
+
